@@ -1,0 +1,9 @@
+{
+  "hasCompletedOnboarding": true,
+  "theme": "dark",
+  "projects": {
+    "/work-projects": {
+      "hasTrustDialogAccepted": true
+    }
+  }
+}

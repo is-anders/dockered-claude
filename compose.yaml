@@ -1,0 +1,36 @@
+# Usage: docker compose run --rm claude [claude args]
+# Requires CLAUDE_CODE_OAUTH_TOKEN and WORK_PROJECTS_DIR in the host shell or in .env (see .env.example).
+services:
+  claude:
+    image: claude-code
+    build:
+      context: .
+      dockerfile: claude.dockerfile
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    environment:
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:?set CLAUDE_CODE_OAUTH_TOKEN in the shell or .env}
+    stdin_open: true
+    tty: true
+
+    # Sandbox: no capabilities, no privilege escalation, immutable image filesystem.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    pids_limit: 512
+
+    # Writable scratch space, held in memory and discarded when the container stops.
+    tmpfs:
+      - /home/claude:uid=${HOST_UID:-1000},gid=${HOST_GID:-1000},mode=0700,size=512m
+      - /tmp:mode=1777,size=512m
+
+    # The only host path the container can see.
+    volumes:
+      - type: bind
+        source: ${WORK_PROJECTS_DIR:?set WORK_PROJECTS_DIR to the host folder to expose}
+        target: /work-projects
+        bind:
+          create_host_path: false
