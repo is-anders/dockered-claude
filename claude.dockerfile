@@ -10,6 +10,10 @@ RUN userdel -r node \
  && useradd -m -u "${UID}" -g "${GID}" -s /bin/sh claude \
  && install -d -m 0755 /etc/claude
 
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
 RUN npm install -g @anthropic-ai/claude-code && npm cache clean --force
 
 # Seed state (onboarding done, /work-projects trusted). The entrypoint copies it
